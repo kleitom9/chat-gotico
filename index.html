@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chat Gótico</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+            color: #d4d4d4;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Layout principal */
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: #121212;
+            border-left: 1px solid #2a2a2a;
+            border-right: 1px solid #2a2a2a;
+            position: relative;
+        }
+        
+        /* Cabeçalho */
+        .header {
+            background: linear-gradient(to right, #1a1a1a, #2d2d2d);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #8b0000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            color: #8b0000;
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        
+        .logo h1 {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(to right, #8b0000, #b22222);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+        
+        .user-info i {
+            color: #8b0000;
+            margin-right: 5px;
+        }
+        
+        /* Tela de login/cadastro */
+        .auth-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+            height: 100%;
+            background: radial-gradient(ellipse at center, #1a1a1a 0%, #0c0c0c 100%);
+        }
+        
+        .auth-form {
+            width: 100%;
+            max-width: 350px;
+            background: rgba(26, 26, 26, 0.9);
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+        }
+        
+        .auth-title {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 24px;
+            color: #b22222;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 14px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: #1f1f1f;
+            border: 1px solid #444;
+            border-radius: 5px;
+            color: #ddd;
+            font-size: 16px;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #8b0000;
+            box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.2);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(to right, #8b0000, #b22222);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(to right, #9e0000, #c52a2a);
+            box-shadow: 0 5px 15px rgba(139, 0, 0, 0.4);
+        }
+        
+        .toggle-auth {
+            text-align: center;
+            margin-top: 20px;
+            color: #aaa;
+            font-size: 14px;
+        }
+        
+        .toggle-auth a {
+            color: #b22222;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 5px;
+            cursor: pointer;
+        }
+        
+        /* Área do chat */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .chat-header {
+            padding: 15px;
+            background-color: #1a1a1a;
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+        }
+        
+        .chat-contact {
+            display: flex;
+            align-items: center;
+        }
+        
+        .contact-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #8b0000, #b22222);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .contact-info h3 {
+            font-size: 16px;
+            color: #ddd;
+        }
+        
+        .contact-info p {
+            font-size: 12px;
+            color: #8b0000;
+            margin-top: 2px;
+        }
+        
+        .messages-container {
+            flex: 1;
+            padding: 20px 15px;
+            overflow-y: auto;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23121212"/><path d="M0,50 L100,50 M50,0 L50,100" stroke="%231a1a1a" stroke-width="1"/></svg>');
+            background-size: 20px 20px;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            max-width: 80%;
+        }
+        
+        .message.sent {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+        
+        .message.received {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+        
+        .message-content {
+            padding: 12px 15px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        
+        .sent .message-content {
+            background: linear-gradient(135deg, #8b0000, #b22222);
+            color: white;
+            border-top-right-radius: 5px;
+        }
+        
+        .received .message-content {
+            background-color: #2a2a2a;
+            color: #ddd;
+            border-top-left-radius: 5px;
+            border: 1px solid #444;
+        }
+        
+        .message-time {
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        /* Área de entrada de mensagens */
+        .message-input-container {
+            padding: 15px;
+            background-color: #1a1a1a;
+            border-top: 1px solid #333;
+            display: flex;
+            align-items: center;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 12px 15px;
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 25px;
+            color: #ddd;
+            font-size: 15px;
+            margin-right: 10px;
+        }
+        
+        .message-input:focus {
+            outline: none;
+            border-color: #8b0000;
+        }
+        
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #8b0000, #b22222);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(139, 0, 0, 0.4);
+        }
+        
+        /* Indicador de atividade */
+        .activity-indicator {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            background-color: #8b0000;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            display: none;
+        }
+        
+        .activity-indicator i {
+            margin-right: 5px;
+        }
+        
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        /* Esconder elementos */
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #8b0000;
+            border-radius: 3px;
+        }
+        
+        /* Responsividade */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 500px;
+                height: 95vh;
+                margin: 2.5vh auto;
+                border-radius: 15px;
+                overflow: hidden;
+                box-shadow: 0 15px 50px rgba(0, 0, 0, 0.8);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho -->
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-skull-crossbones"></i>
+                <h1>Chat Gótico</h1>
+            </div>
+            <div class="user-info">
+                <i class="fas fa-user"></i>
+                <span id="logged-user">Visitante</span>
+            </div>
+        </div>
+        
+        <!-- Tela de autenticação -->
+        <div id="auth-screen" class="auth-screen">
+            <div class="auth-form">
+                <h2 class="auth-title" id="auth-title">Entrar no Chat</h2>
+                <form id="login-form">
+                    <div class="input-group">
+                        <label for="login-username">Nome de usuário</label>
+                        <input type="text" id="login-username" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="login-password">Senha</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="btn">Entrar</button>
+                </form>
+                
+                <form id="register-form" class="hidden">
+                    <div class="input-group">
+                        <label for="register-username">Nome de usuário</label>
+                        <input type="text" id="register-username" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="register-password">Senha</label>
+                        <input type="password" id="register-password" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="confirm-password">Confirmar senha</label>
+                        <input type="password" id="confirm-password" required>
+                    </div>
+                    <button type="submit" class="btn">Criar Conta</button>
+                </form>
+                
+                <div class="toggle-auth">
+                    <span id="toggle-text">Não tem uma conta?</span>
+                    <a id="toggle-link">Cadastre-se</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Área do chat (inicialmente oculta) -->
+        <div id="chat-container" class="chat-container hidden">
+            <div class="chat-header">
+                <div class="chat-contact">
+                    <div class="contact-avatar">
+                        <i class="fas fa-ghost"></i>
+                    </div>
+                    <div class="contact-info">
+                        <h3>Amigo Gótico</h3>
+                        <p id="contact-status">Online</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="messages-container" id="messages-container">
+                <!-- Mensagens serão inseridas aqui -->
+                <div class="message received fade-in">
+                    <div class="message-content">
+                        Olá! Bem-vindo ao Chat Gótico. Envie uma mensagem para começar a conversar.
+                    </div>
+                    <div class="message-time">Agora</div>
+                </div>
+            </div>
+            
+            <div class="message-input-container">
+                <input type="text" class="message-input" id="message-input" placeholder="Digite sua mensagem...">
+                <button class="send-btn" id="send-btn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Indicador de atividade -->
+        <div class="activity-indicator" id="activity-indicator">
+            <i class="fas fa-sync-alt fa-spin"></i>
+            <span>Atualizando...</span>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de autenticação e chat com armazenamento local
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos DOM
+            const authScreen = document.getElementById('auth-screen');
+            const chatContainer = document.getElementById('chat-container');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const toggleLink = document.getElementById('toggle-link');
+            const toggleText = document.getElementById('toggle-text');
+            const authTitle = document.getElementById('auth-title');
+            const loggedUser = document.getElementById('logged-user');
+            const messageInput = document.getElementById('message-input');
+            const sendBtn = document.getElementById('send-btn');
+            const messagesContainer = document.getElementById('messages-container');
+            const activityIndicator = document.getElementById('activity-indicator');
+            
+            // Variáveis do sistema
+            let currentUser = null;
+            let isLoginMode = true;
+            let messageUpdateInterval = null;
+            let messageCounter = 0;
+            
+            // Banco de dados local (simulado com localStorage)
+            const DB_NAME = 'chat_gotico_db';
+            
+            // Inicializar banco de dados
+            function initDatabase() {
+                if (!localStorage.getItem(DB_NAME)) {
+                    // Criar estrutura inicial do banco de dados
+                    const initialDB = {
+                        users: [
+                            { username: 'darklord', password: 'senha123', createdAt: new Date().toISOString() },
+                            { username: 'gothicgirl', password: 'senha123', createdAt: new Date().toISOString() }
+                        ],
+                        messages: [
+                            { id: 1, from: 'darklord', to: 'gothicgirl', text: 'Olá, tudo bem?', timestamp: new Date().toISOString() },
+                            { id: 2, from: 'gothicgirl', to: 'darklord', text: 'Tudo ótimo! E você?', timestamp: new Date().toISOString() }
+                        ],
+                        settings: {
+                            autoRefresh: true,
+                            theme: 'gothic'
+                        }
+                    };
+                    
+                    localStorage.setItem(DB_NAME, JSON.stringify(initialDB));
+                }
+                
+                return JSON.parse(localStorage.getItem(DB_NAME));
+            }
+            
+            // Salvar banco de dados
+            function saveDatabase(db) {
+                localStorage.setItem(DB_NAME, JSON.stringify(db));
+            }
+            
+            // Obter banco de dados
+            function getDatabase() {
+                return JSON.parse(localStorage.getItem(DB_NAME));
+            }
+            
+            // Verificar se há usuário logado no armazenamento local
+            function checkStoredUser() {
+                const storedUser = localStorage.getItem('chat_gotico_current_user');
+                if (storedUser) {
+                    const user = JSON.parse(storedUser);
+                    const db = getDatabase();
+                    const userExists = db.users.find(u => u.username === user.username);
+                    
+                    if (userExists) {
+                        loginUser(user.username);
+                        return true;
+                    }
+                }
+                return false;
+            }
+            
+            // Alternar entre login e cadastro
+            toggleLink.addEventListener('click', function() {
+                isLoginMode = !isLoginMode;
+                
+                if (isLoginMode) {
+                    loginForm.classList.remove('hidden');
+                    registerForm.classList.add('hidden');
+                    authTitle.textContent = 'Entrar no Chat';
+                    toggleText.textContent = 'Não tem uma conta?';
+                    toggleLink.textContent = 'Cadastre-se';
+                } else {
+                    loginForm.classList.add('hidden');
+                    registerForm.classList.remove('hidden');
+                    authTitle.textContent = 'Criar Conta';
+                    toggleText.textContent = 'Já tem uma conta?';
+                    toggleLink.textContent = 'Entrar';
+                }
+            });
+            
+            // Processar login
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('login-username').value;
+                const password = document.getElementById('login-password').value;
+                
+                const db = getDatabase();
+                const user = db.users.find(u => u.username === username && u.password === password);
+                
+                if (user) {
+                    loginUser(username);
+                } else {
+                    alert('Usuário ou senha incorretos!');
+                }
+            });
+            
+            // Processar cadastro
+            registerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('register-username').value;
+                const password = document.getElementById('register-password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+                
+                if (password !== confirmPassword) {
+                    alert('As senhas não coincidem!');
+                    return;
+                }
+                
+                if (username.length < 3) {
+                    alert('O nome de usuário deve ter pelo menos 3 caracteres!');
+                    return;
+                }
+                
+                if (password.length < 6) {
+                    alert('A senha deve ter pelo menos 6 caracteres!');
+                    return;
+                }
+                
+                const db = getDatabase();
+                
+                // Verificar se o usuário já existe
+                const userExists = db.users.find(u => u.username === username);
+                
+                if (userExists) {
+                    alert('Este nome de usuário já está em uso!');
+                    return;
+                }
+                
+                // Adicionar novo usuário
+                db.users.push({
+                    username,
+                    password,
+                    createdAt: new Date().toISOString()
+                });
+                
+                saveDatabase(db);
+                alert('Conta criada com sucesso! Agora faça login.');
+                
+                // Voltar para a tela de login
+                toggleLink.click();
+                document.getElementById('login-username').value = username;
+                document.getElementById('login-password').value = '';
+            });
+            
+            // Função para fazer login do usuário
+            function loginUser(username) {
+                currentUser = username;
+                loggedUser.textContent = username;
+                
+                // Salvar usuário no armazenamento local
+                localStorage.setItem('chat_gotico_current_user', JSON.stringify({
+                    username: username,
+                    loggedInAt: new Date().toISOString()
+                }));
+                
+                // Alternar para a tela do chat
+                authScreen.classList.add('hidden');
+                chatContainer.classList.remove('hidden');
+                
+                // Carregar mensagens
+                loadMessages();
+                
+                // Iniciar atualização automática
+                startMessageUpdates();
+                
+                // Adicionar mensagem de boas-vindas
+                addSystemMessage(`Bem-vindo(a), ${username}! Você está online.`);
+            }
+            
+            // Função para carregar mensagens
+            function loadMessages() {
+                const db = getDatabase();
+                messagesContainer.innerHTML = '';
+                
+                // Filtrar mensagens do usuário atual
+                const userMessages = db.messages.filter(msg => 
+                    (msg.from === currentUser && msg.to === 'Amigo Gótico') || 
+                    (msg.to === currentUser && msg.from === 'Amigo Gótico')
+                );
+                
+                // Adicionar mensagem de boas-vindas padrão
+                addMessage('received', 'Olá! Bem-vindo ao Chat Gótico. Envie uma mensagem para começar a conversar.', 'Agora');
+                
+                // Adicionar mensagens do banco de dados
+                userMessages.forEach(msg => {
+                    const messageType = msg.from === currentUser ? 'sent' : 'received';
+                    const time = formatTime(msg.timestamp);
+                    addMessage(messageType, msg.text, time);
+                });
+                
+                // Rolar para a última mensagem
+                scrollToBottom();
+            }
+            
+            // Função para adicionar uma mensagem à interface
+            function addMessage(type, text, time) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${type} fade-in`;
+                
+                messageDiv.innerHTML = `
+                    <div class="message-content">${text}</div>
+                    <div class="message-time">${time}</div>
+                `;
+                
+                messagesContainer.appendChild(messageDiv);
+                scrollToBottom();
+            }
+            
+            // Função para adicionar mensagem do sistema
+            function addSystemMessage(text) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message received fade-in';
+                messageDiv.style.alignSelf = 'center';
+                messageDiv.style.maxWidth = '100%';
+                
+                messageDiv.innerHTML = `
+                    <div class="message-content" style="background-color: #333; font-style: italic; text-align: center;">${text}</div>
+                `;
+                
+                messagesContainer.appendChild(messageDiv);
+                scrollToBottom();
+            }
+            
+            // Função para formatar hora
+            function formatTime(timestamp) {
+                const date = new Date(timestamp);
+                const now = new Date();
+                const diffMs = now - date;
+                const diffMins = Math.floor(diffMs / 60000);
+                
+                if (diffMins < 1) return 'Agora';
+                if (diffMins < 60) return `${diffMins} min atrás`;
+                
+                const hours = date.getHours().toString().padStart(2, '0');
+                const minutes = date.getMinutes().toString().padStart(2, '0');
+                return `${hours}:${minutes}`;
+            }
+            
+            // Função para rolar para a última mensagem
+            function scrollToBottom() {
+                setTimeout(() => {
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }, 100);
+            }
+            
+            // Função para enviar mensagem
+            function sendMessage() {
+                const text = messageInput.value.trim();
+                
+                if (text === '') return;
+                
+                // Adicionar mensagem à interface
+                const time = formatTime(new Date());
+                addMessage('sent', text, time);
+                
+                // Salvar mensagem no banco de dados
+                const db = getDatabase();
+                messageCounter++;
+                
+                db.messages.push({
+                    id: messageCounter,
+                    from: currentUser,
+                    to: 'Amigo Gótico',
+                    text: text,
+                    timestamp: new Date().toISOString()
+                });
+                
+                saveDatabase(db);
+                
+                // Limpar campo de entrada
+                messageInput.value = '';
+                messageInput.focus();
+                
+                // Simular resposta do amigo após um tempo
+                setTimeout(simulateFriendReply, 1500 + Math.random() * 2000);
+            }
+            
+            // Função para simular resposta do amigo
+            function simulateFriendReply() {
+                const replies = [
+                    "Interessante... continue.",
+                    "Em um mundo sombrio como este, sua luz é revigorante.",
+                    "Às vezes, a noite fala mais alto que o dia.",
+                    "A escuridão não é a ausência de luz, mas sim a presença do desconhecido.",
+                    "Você já visitou aquela antiga mansão na colina?",
+                    "A lua está particularmente bela esta noite.",
+                    "Os morcegos estão agitados hoje... sinto que algo está para acontecer.",
+                    "Você já leu os contos de Edgar Allan Poe?",
+                    "O vento uiva como uma alma perdida esta noite.",
+                    "Às vezes, o silêncio é a resposta mais eloquente."
+                ];
+                
+                const randomReply = replies[Math.floor(Math.random() * replies.length)];
+                const time = formatTime(new Date());
+                
+                // Adicionar resposta à interface
+                addMessage('received', randomReply, time);
+                
+                // Salvar resposta no banco de dados
+                const db = getDatabase();
+                messageCounter++;
+                
+                db.messages.push({
+                    id: messageCounter,
+                    from: 'Amigo Gótico',
+                    to: currentUser,
+                    text: randomReply,
+                    timestamp: new Date().toISOString()
+                });
+                
+                saveDatabase(db);
+            }
+            
+            // Função para verificar novas mensagens
+            function checkForNewMessages() {
+                // Simulação de verificação de novas mensagens
+                // Em um sistema real, aqui seria uma chamada ao servidor
+                
+                // Mostrar indicador de atividade brevemente
+                activityIndicator.style.display = 'flex';
+                
+                setTimeout(() => {
+                    activityIndicator.style.display = 'none';
+                }, 300);
+                
+                // Simular mensagem aleatória do amigo ocasionalmente (5% de chance)
+                if (Math.random() < 0.05 && currentUser) {
+                    setTimeout(simulateFriendReply, 500);
+                }
+            }
+            
+            // Função para iniciar atualizações automáticas
+            function startMessageUpdates() {
+                // Verificar a cada 5 segundos (5000ms) em vez de 5ms para não sobrecarregar
+                messageUpdateInterval = setInterval(checkForNewMessages, 5000);
+            }
+            
+            // Event listeners
+            sendBtn.addEventListener('click', sendMessage);
+            
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // Inicializar sistema
+            initDatabase();
+            
+            // Verificar se há usuário logado
+            if (!checkStoredUser()) {
+                // Nenhum usuário logado, mostrar tela de autenticação
+                authScreen.classList.remove('hidden');
+                chatContainer.classList.add('hidden');
+            }
+            
+            // Adicionar algumas mensagens iniciais se o usuário já existir
+            setTimeout(() => {
+                if (currentUser) {
+                    const db = getDatabase();
+                    messageCounter = db.messages.length > 0 ? Math.max(...db.messages.map(m => m.id)) : 0;
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>
